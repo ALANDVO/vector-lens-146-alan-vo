@@ -214,6 +214,12 @@ class CohereCompatibleRerankClient:
             indices = result.get("indices", [])
             if isinstance(scores, list) and isinstance(indices, list) and len(scores) == len(indices):
                 for score, idx in zip(scores, indices):
+                    # Handle string indices by attempting conversion
+                    if isinstance(idx, str):
+                        try:
+                            idx = int(idx)
+                        except ValueError:
+                            continue
                     if not isinstance(idx, int) or idx < 0 or idx >= num_documents:
                         continue
                     try:

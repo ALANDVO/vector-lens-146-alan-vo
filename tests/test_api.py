@@ -440,6 +440,25 @@ class TestReranker:
         assert result[1]["index"] == 0
         assert result[1]["relevance_score"] == 0.65
     
+    
+    async def test_rerank_array_format_string_indices(self, client: AsyncClient):
+        """Test rerank with {scores, indices} array format using string indices."""
+        from main import CohereCompatibleRerankClient
+        
+        client_rerank = CohereCompatibleRerankClient()
+        result = client_rerank._parse_response(
+            {"scores": [0.9, 0.7, 0.5], "indices": ["0", "2", "1"]},
+            num_documents=3
+        )
+        
+        assert len(result) == 3
+        assert result[0]["index"] == 0
+        assert result[0]["relevance_score"] == 0.9
+        assert result[1]["index"] == 2
+        assert result[1]["relevance_score"] == 0.7
+        assert result[2]["index"] == 1
+        assert result[2]["relevance_score"] == 0.5
+
     async def test_rerank_array_format(self, client: AsyncClient):
         """Test rerank with {scores: [...], indices: [...]} array format."""
         from main import CohereCompatibleRerankClient
