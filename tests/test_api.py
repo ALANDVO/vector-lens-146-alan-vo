@@ -441,6 +441,26 @@ class TestReranker:
         assert result[1]["relevance_score"] == 0.65
     
     
+
+    async def test_rerank_score_alias_string_indices(self, client: AsyncClient):
+        """Test rerank with "score" alias and string indices (index conversion + score alias)."""
+
+        from main import CohereCompatibleRerankClient
+
+        client_rerank = CohereCompatibleRerankClient()
+        result = client_rerank._parse_response(
+            {"results": [
+                {"index": "1", "score": 0.85},
+                {"index": "0", "score": 0.65}
+            ]},
+            num_documents=2
+        )
+
+        assert len(result) == 2
+        assert result[0]["index"] == 1
+        assert result[0]["relevance_score"] == 0.85
+        assert result[1]["index"] == 0
+        assert result[1]["relevance_score"] == 0.65
     async def test_rerank_array_format_string_indices(self, client: AsyncClient):
         """Test rerank with {scores, indices} array format using string indices."""
         from main import CohereCompatibleRerankClient
