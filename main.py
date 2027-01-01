@@ -254,8 +254,13 @@ def format_memory_for_hermes(memory: Memory, config: HermesConfig) -> str:
     if not config.recall_timestamp_prefix:
         return memory.text
     
-    # Get timestamp: mentioned_at first, occurred_start as fallback
-    timestamp = memory.mentioned_at or memory.occurred_start
+    # Get timestamp: mentioned_at first, occurred_start as fallback.
+    # Skip mentioned_at if it is empty or does not look like a valid ISO timestamp,
+    # so we fall back to occurred_start instead of silently using a bad date.
+    if memory.mentioned_at and not memory.mentioned_at.startswith(("2", "-", "T")):
+        timestamp = memory.occurred_start
+    else:
+        timestamp = memory.mentioned_at or memory.occurred_start
     if not timestamp:
         return memory.text
     
