@@ -391,6 +391,39 @@ class TestHermesIntegration:
         config = HermesConfig(recall_timestamp_prefix=True)
         formatted = format_memory_for_hermes(memory, config)
         assert formatted == "Test memory."
+
+    async def test_recall_hermes_invalid_mentioned_at_fallback(self, client: AsyncClient, bank: dict, document: dict):
+        """Hermes recall handles invalid mentioned_at by falling back to occurred_start."""
+        from main import format_memory_for_hermes, Memory, HermesConfig
+        
+        # Test with invalid mentioned_at (e.g., garbage string) - should fall back to occurred_start
+        memory = Memory(
+            id="test-mem",
+            document_id="test-doc",
+            text="Test memory.",
+            mentioned_at="not-a-timestamp",
+            occurred_start="2025-06-15T10:00:00Z",
+            occurred_end=None,
+            score=1.0
+        )
+        config = HermesConfig(recall_timestamp_prefix=True)
+        formatted = format_memory_for_hermes(memory, config)
+        # Should use occurred_start since mentioned_at is invalid
+        assert formatted == "[2025-06-15] Test memory.", f"Expected [2025-06-15] Test memory., got: {formatted}"
+        
+        # Test with empty mentioned_at - should fall back to occurred_start
+        memory2 = Memory(
+            id="test-mem2",
+            document_id="test-doc",
+            text="Test memory two.",
+            mentioned_at="",
+            occurred_start="2025-05-01T12:00:00Z",
+            occurred_end=None,
+            score=1.0
+        )
+        formatted2 = format_memory_for_hermes(memory2, config)
+        assert formatted2 == "[2025-05-01] Test memory two.", f"Expected [2025-05-01] Test memory two., got: {formatted2}"
+
 class TestReranker:
     """Reranker tests (issue #5814)."""
     

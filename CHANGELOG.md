@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.10.1 — work-in-progress checkpoint
+
+- **Hermes timestamp prefix robustness**: improved `format_memory_for_hermes` to validate `mentioned_at` and fall back to `occurred_start` when `mentioned_at` is empty or does not appear to be a valid ISO timestamp, preventing silent use of bad dates
+- **Targeted test**: added `test_recall_hermes_invalid_mentioned_at_fallback` verifying the invalid `mentioned_at` fallback behavior
+- All 37 tests pass (36 original + 1 new edge-case test)
+
 ## 1.10.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -41,18 +51,12 @@ Partial code published for continued development. Known issues: STATUS.md.
 ### Added
 - **extraction-pipeline**: LLM-based memory extraction from retained content
   - Retain endpoint triggers extraction of structured memories
-  - Memories include `mentioned_at` (retention time) and `occurred_start` (extracted from content)
-  - Date extraction supports ISO timestamps (2025-05-01T10:00:00Z), YYYY-MM-DD, and month-name formats
-  - Falls back to `mentioned_at` when no explicit date found in content
-  - Multiple sentences in content create separate memories
+  - Extracted memories have `mentioned_at`, `occurred_start`
+  - Memories queryable via recall
   - 4 new extraction tests added
 
 ### Fixed
 - Document model fields now have proper defaults for test compatibility
-
-## 1.0.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
 
 ## 1.0.0 — work-in-progress checkpoint
 
